@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اسمك | موقع شخصي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root{
+    --navy-deep:#080c1a;
+    --navy:#0e1630;
+    --navy-light:#182450;
+    --gold:#d4af37;
+    --gold-light:#f0d488;
+    --cream:#f3ecdc;
+    --muted:#9aa3c4;
+    --card-border:rgba(212,175,55,.15);
+  }
+  body.light-mode{
+    --navy-deep:#f7f3ea;
+    --navy:#efe7d4;
+    --navy-light:#ffffff;
+    --gold:#b8860b;
+    --gold-light:#8a6206;
+    --cream:#1c1a14;
+    --muted:#5a5646;
+    --card-border:rgba(184,134,11,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--navy-deep);color:var(--cream);font-family:'Tajawal',sans-serif;overflow-x:hidden;transition:background .4s,color .4s;}
+  h1,h2,h3,.brand{font-family:'Amiri',serif;}
+  .eyebrow{font-family:'Cairo',sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:.75rem;color:var(--gold);}
+
+  /* NAV */
+  nav{position:fixed;top:0;right:0;left:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 6%;background:rgba(8,12,26,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--card-border);transition:.3s;}
+  nav .brand{font-size:1.5rem;color:var(--gold-light);}
+  nav .brand span{display:block;font-family:'Tajawal',sans-serif;font-size:.65rem;letter-spacing:3px;color:var(--muted);text-align:center;}
+  nav ul{display:flex;gap:34px;list-style:none;}
+  nav a{color:var(--cream);text-decoration:none;font-size:.95rem;position:relative;transition:.3s;}
+  nav a::after{content:'';position:absolute;bottom:-6px;right:0;width:0;height:1px;background:var(--gold);transition:.3s;}
+  nav a:hover{color:var(--gold-light);}
+  nav a:hover::after{width:100%;}
+  .nav-cta{border:1px solid var(--gold);color:var(--gold-light);padding:9px 22px;border-radius:2px;font-size:.85rem;transition:.3s;}
+  .nav-cta:hover{background:var(--gold);color:var(--navy-deep);}
+  .burger{display:none;color:var(--gold);font-size:1.4rem;cursor:pointer;}
+  .theme-toggle{width:38px;height:38px;border-radius:50%;border:1px solid var(--card-border);display:flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;transition:.3s;margin-left:18px;background:transparent;}
+  .theme-toggle:hover{border-color:var(--gold);background:rgba(212,175,55,.08);}
+
+  section{padding:120px 6%;position:relative;}
+  .section-head{text-align:center;max-width:640px;margin:0 auto 70px;}
+  .section-head h2{font-size:clamp(2rem,4vw,3rem);margin-top:14px;}
+  .section-head p{color:var(--muted);margin-top:18px;line-height:1.8;}
+
+  /* HERO */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:0 6%;overflow:hidden;}
+  #hero-canvas{position:absolute;inset:0;z-index:1;opacity:.9;}
+  .hero-content{position:relative;z-index:2;max-width:640px;padding-top:60px;}
+  .hero-content .eyebrow{margin-bottom:18px;display:inline-block;}
+  .hero-content h1{font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.2;margin-bottom:20px;}
+  .hero-content h1 em{font-style:normal;color:var(--gold-light);}
+  .hero-content .role{font-family:'Cairo',sans-serif;color:var(--gold);font-size:1.1rem;margin-bottom:22px;display:block;}
+  .hero-content p{color:var(--muted);font-size:1.05rem;line-height:1.9;max-width:480px;margin-bottom:36px;}
+  .hero-buttons{display:flex;gap:18px;flex-wrap:wrap;}
+  .btn-primary{background:linear-gradient(135deg,var(--gold-light),var(--gold));color:var(--navy-deep);padding:15px 36px;border:none;border-radius:2px;font-family:'Cairo',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;transition:.3s;box-shadow:0 10px 30px -10px rgba(212,175,55,.5);}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 34px -8px rgba(212,175,55,.65);}
+  .btn-ghost{border:1px solid rgba(243,236,220,.3);color:var(--cream);padding:15px 32px;border-radius:2px;font-family:'Cairo',sans-serif;font-size:.95rem;background:transparent;cursor:pointer;transition:.3s;}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold-light);}
+  .hero-scroll{position:absolute;bottom:36px;right:6%;z-index:2;color:var(--muted);font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .hero-scroll .line{width:1px;height:50px;background:linear-gradient(var(--gold),transparent);}
+  .hero-socials{position:absolute;bottom:36px;left:6%;z-index:2;display:flex;flex-direction:column;gap:16px;}
+  .hero-socials a{color:var(--muted);font-size:1.1rem;transition:.3s;}
+  .hero-socials a:hover{color:var(--gold);}
+
+  /* ABOUT */
+  .about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto;}
+  .about-visual{position:relative;height:460px;border-radius:4px;overflow:hidden;background:linear-gradient(160deg,var(--navy-light),var(--navy));display:flex;align-items:center;justify-content:center;}
+  .about-visual::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(212,175,55,.04) 0 2px,transparent 2px 40px);}
+  .about-visual i{font-size:6rem;color:var(--gold);opacity:.35;}
+  .about-text h2{font-size:2.2rem;margin-bottom:24px;}
+  .about-text p{color:var(--muted);line-height:2;margin-bottom:18px;}
+  .about-stats{display:flex;gap:40px;margin-top:36px;flex-wrap:wrap;}
+  .about-stats div strong{display:block;font-family:'Amiri',serif;font-size:2.2rem;color:var(--gold-light);}
+  .about-stats div span{font-size:.8rem;color:var(--muted);}
+
+  /* SKILLS */
+  .skills-wrap{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  .skill{background:linear-gradient(160deg,var(--navy-light),var(--navy));border:1px solid var(--card-border);border-radius:6px;padding:20px 24px;}
+  .skill-top{display:flex;justify-content:space-between;margin-bottom:10px;font-family:'Cairo',sans-serif;font-size:.9rem;}
+  .skill-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;}
+  .skill-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:4px;}
+
+  /* PORTFOLIO / FILE GALLERY */
+  .portfolio-tabs{display:flex;justify-content:center;gap:14px;margin-bottom:50px;flex-wrap:wrap;}
+  .portfolio-tab{padding:10px 26px;border:1px solid var(--card-border);border-radius:30px;color:var(--muted);font-family:'Cairo',sans-serif;font-size:.85rem;cursor:pointer;transition:.3s;background:transparent;}
+  .portfolio-tab.active,.portfolio-tab:hover{background:var(--gold);color:var(--navy-deep);border-color:var(--gold);}
+  .portfolio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px;max-width:1200px;margin:0 auto;perspective:1200px;}
+  .file-card{background:linear-gradient(160deg,var(--navy-light),var(--navy));border:1px solid var(--card-border);border-radius:6px;overflow:hidden;transform-style:preserve-3d;transition:transform .1s ease-out,box-shadow .3s;cursor:pointer;position:relative;}
+  .file-card:hover{box-shadow:0 30px 60px -20px rgba(0,0,0,.6);}
+  .file-thumb{height:190px;background:linear-gradient(150deg,var(--navy),var(--navy-deep));display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--card-border);}
+  .file-thumb i{font-size:2.6rem;color:var(--gold);opacity:.55;}
+  .file-thumb .file-ext{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.4);color:var(--gold-light);font-size:.65rem;padding:4px 10px;border-radius:20px;font-family:'Cairo',sans-serif;letter-spacing:1px;}
+  .file-body{padding:24px;}
+  .file-body .tag{font-size:.7rem;color:var(--gold);font-family:'Cairo',sans-serif;letter-spacing:1px;}
+  .file-body h3{font-size:1.25rem;margin:12px 0 8px;}
+  .file-body p{color:var(--muted);font-size:.88rem;line-height:1.7;margin-bottom:20px;}
+  .file-actions{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(212,175,55,.25);padding-top:16px;}
+  .file-actions a{color:var(--gold-light);font-size:.85rem;text-decoration:none;font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:6px;}
+  .file-actions a:hover{color:var(--gold);}
+  .file-actions .size{color:var(--muted);font-size:.75rem;}
+
+  /* TESTIMONIALS */
+  .testi-wrap{max-width:820px;margin:0 auto;text-align:center;}
+  .testi-wrap i.fa-quote-right{color:var(--gold);font-size:2rem;opacity:.5;margin-bottom:24px;}
+  .testi-wrap p{font-size:1.35rem;font-family:'Amiri',serif;line-height:1.8;margin-bottom:26px;}
+  .testi-wrap .stars{color:var(--gold);margin-bottom:14px;}
+  .testi-wrap .who{color:var(--muted);font-size:.9rem;}
+
+  /* CONTACT */
+  .contact{background:linear-gradient(180deg,var(--navy),var(--navy-deep));}
+  .contact-box{max-width:760px;margin:0 auto;background:rgba(255,255,255,.02);border:1px solid var(--card-border);border-radius:8px;padding:50px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+  .form-row.full{grid-template-columns:1fr;}
+  label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:8px;font-family:'Cairo',sans-serif;}
+  input,textarea{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--card-border);border-radius:3px;padding:13px 14px;color:var(--cream);font-family:'Tajawal',sans-serif;font-size:.95rem;}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold);}
+  .contact-box .btn-primary{width:100%;margin-top:10px;}
+
+  /* ADMIN / BOOKINGS PANEL */
+  .admin-toolbar{display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto 24px;flex-wrap:wrap;gap:14px;}
+  .admin-toolbar .count{color:var(--muted);font-size:.9rem;}
+  .btn-small{border:1px solid var(--gold);color:var(--gold-light);padding:9px 18px;border-radius:3px;font-family:'Cairo',sans-serif;font-size:.8rem;background:transparent;cursor:pointer;transition:.3s;}
+  .btn-small:hover{background:var(--gold);color:var(--navy-deep);}
+  .bookings-table{max-width:1200px;margin:0 auto;border:1px solid var(--card-border);border-radius:8px;overflow:hidden;}
+  .booking-row{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 1.6fr 1fr 1.6fr .6fr;gap:0;border-bottom:1px solid var(--card-border);}
+  .booking-row.head{background:rgba(212,175,55,.08);font-family:'Cairo',sans-serif;font-size:.78rem;color:var(--gold-light);letter-spacing:.5px;}
+  .booking-row:last-child{border-bottom:none;}
+  .booking-row > div{padding:16px 14px;font-size:.85rem;color:var(--cream);display:flex;align-items:center;}
+  .booking-row .b-msg{color:var(--muted);font-size:.8rem;line-height:1.6;}
+  .status-select{background:rgba(0,0,0,.25);border:1px solid var(--card-border);border-radius:20px;color:var(--cream);font-size:.75rem;padding:6px 10px;font-family:'Cairo',sans-serif;width:100%;}
+  .status-select option{background:var(--navy);}
+  .note-input{background:rgba(0,0,0,.2);border:1px solid var(--card-border);border-radius:3px;color:var(--cream);font-size:.78rem;padding:8px 10px;width:100%;font-family:'Tajawal',sans-serif;resize:vertical;min-height:38px;}
+  .note-input:focus{outline:none;border-color:var(--gold);}
+  .del-btn{color:var(--muted);cursor:pointer;transition:.3s;}
+  .del-btn:hover{color:#e05555;}
+  .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+  .empty-state i{font-size:2.4rem;color:var(--gold);opacity:.4;margin-bottom:14px;display:block;}
+  @media(max-width:1100px){
+    .booking-row{grid-template-columns:1fr;}
+    .booking-row.head{display:none;}
+    .booking-row > div{border-bottom:1px dashed var(--card-border);padding:12px 16px;}
+    .booking-row > div::before{content:attr(data-label);display:block;font-size:.7rem;color:var(--gold);margin-bottom:4px;font-family:'Cairo',sans-serif;}
+  }
+
+  footer{padding:60px 6% 30px;text-align:center;border-top:1px solid var(--card-border);}
+  footer .brand{color:var(--gold-light);font-size:1.5rem;margin-bottom:14px;}
+  footer .socials{display:flex;justify-content:center;gap:20px;margin:24px 0;}
+  footer .socials a{color:var(--muted);border:1px solid var(--card-border);width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.3s;text-decoration:none;}
+  footer .socials a:hover{color:var(--gold);border-color:var(--gold);}
+  footer .fine{color:var(--muted);font-size:.8rem;margin-top:20px;}
+
+  @media(max-width:900px){
+    nav ul{display:none;}
+    .burger{display:block;}
+    .about-grid{grid-template-columns:1fr;}
+    .about-visual{height:280px;}
+    .skills-wrap{grid-template-columns:1fr;}
+    .form-row{grid-template-columns:1fr;}
+    .hero-socials{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">اسمك<span>YOUR NAME</span></div>
+  <ul>
+    <li><a href="#about">نبذة عني</a></li>
+    <li><a href="#skills">المهارات</a></li>
+    <li><a href="#portfolio">أعمالي</a></li>
+    <li><a href="#contact">احجز موعدًا</a></li>
+    <li><a href="#admin">لوحة التحكم</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;">
+    <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع"><i class="fa-solid fa-moon"></i></button>
+    <a href="#contact" class="nav-cta">تواصل معي</a>
+  </div>
+  <i class="fa-solid fa-bars burger"></i>
+</nav>
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <span class="eyebrow">مرحبًا، أنا</span>
+    <h1>اسمك <em>الكامل</em></h1>
+    <span class="role">مطوّر واجهات أمامية · مصمم تجربة مستخدم</span>
+    <p>أصمم وأبني مواقع وتطبيقات رقمية بلمسة احترافية، أجمع بين الجمالية البصرية والأداء التقني لتحقيق أهداف مشاريعك.</p>
+    <div class="hero-buttons">
+      <button class="btn-primary">تحميل السيرة الذاتية</button>
+      <button class="btn-ghost">تواصل معي</button>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="line"></div>مرر للأسفل</div>
+  <div class="hero-socials">
+    <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+    <a href="#"><i class="fa-brands fa-github"></i></a>
+    <a href="#"><i class="fa-brands fa-behance"></i></a>
+    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual"><i class="fa-solid fa-user"></i></div>
+    <div class="about-text">
+      <span class="eyebrow">نبذة عني</span>
+      <h2>شغف بالتفاصيل، التزام بالجودة</h2>
+      <p>أعمل منذ سنوات في مجال التطوير والتصميم، وأحرص في كل مشروع على تقديم حل يجمع بين الشكل الجذاب والأداء الموثوق.</p>
+      <p>أؤمن بأن كل تفصيل صغير يصنع فرقًا كبيرًا في تجربة المستخدم النهائية.</p>
+      <div class="about-stats">
+        <div><strong>+5</strong><span>سنوات خبرة</span></div>
+        <div><strong>+60</strong><span>مشروع منجز</span></div>
+        <div><strong>+30</strong><span>عميل راضٍ</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head">
+    <span class="eyebrow">المهارات</span>
+    <h2>أدوات ولغات أعمل بها</h2>
+  </div>
+  <div class="skills-wrap">
+    <div class="skill"><div class="skill-top"><span>HTML / CSS</span><span>95%</span></div><div class="skill-bar"><span style="width:95%"></span></div></div>
+    <div class="skill"><div class="skill-top"><span>JavaScript</span><span>88%</span></div><div class="skill-bar"><span style="width:88%"></span></div></div>
+    <div class="skill"><div class="skill-top"><span>UI / UX Design</span><span>85%</span></div><div class="skill-bar"><span style="width:85%"></span></div></div>
+    <div class="skill"><div class="skill-top"><span>Three.js / WebGL</span><span>75%</span></div><div class="skill-bar"><span style="width:75%"></span></div></div>
+  </div>
+</section>
+
+<section id="portfolio">
+  <div class="section-head">
+    <span class="eyebrow">معرض الأعمال</span>
+    <h2>أحدث مشاريعي وملفاتي</h2>
+    <p>مجموعة من المشاريع والملفات التي عملت عليها، يمكنك تصفحها أو تحميلها مباشرة.</p>
+  </div>
+  <div class="portfolio-tabs">
+    <button class="portfolio-tab active" data-cat="all">الكل</button>
+    <button class="portfolio-tab" data-cat="web">مواقع</button>
+    <button class="portfolio-tab" data-cat="design">تصاميم</button>
+    <button class="portfolio-tab" data-cat="docs">ملفات ووثائق</button>
+  </div>
+  <div class="portfolio-grid" id="portfolioGrid">
+    <div class="file-card" data-cat="web">
+      <div class="file-thumb"><span class="file-ext">WEB</span><i class="fa-solid fa-globe"></i></div>
+      <div class="file-body">
+        <span class="tag">مشروع موقع</span>
+        <h3>موقع تعريفي لمطعم</h3>
+        <p>تصميم وتطوير كامل لموقع مطعم بلمسات ثلاثية الأبعاد ونظام حجز.</p>
+        <div class="file-actions"><a href="#"><i class="fa-solid fa-eye"></i> معاينة</a><span class="size">مباشر</span></div>
+      </div>
+    </div>
+    <div class="file-card" data-cat="design">
+      <div class="file-thumb"><span class="file-ext">FIG</span><i class="fa-solid fa-palette"></i></div>
+      <div class="file-body">
+        <span class="tag">تصميم واجهات</span>
+        <h3>هوية بصرية لتطبيق</h3>
+        <p>تصميم نظام واجهات متكامل مع دليل استخدام الألوان والخطوط.</p>
+        <div class="file-actions"><a href="#"><i class="fa-solid fa-download"></i> تحميل</a><span class="size">4.2 MB</span></div>
+      </div>
+    </div>
+    <div class="file-card" data-cat="docs">
+      <div class="file-thumb"><span class="file-ext">PDF</span><i class="fa-solid fa-file-pdf"></i></div>
+      <div class="file-body">
+        <span class="tag">وثيقة</span>
+        <h3>السيرة الذاتية</h3>
+        <p>نسخة محدثة من السيرة الذاتية بصيغة PDF جاهزة للتحميل.</p>
+        <div class="file-actions"><a href="#"><i class="fa-solid fa-download"></i> تحميل</a><span class="size">850 KB</span></div>
+      </div>
+    </div>
+    <div class="file-card" data-cat="web">
+      <div class="file-thumb"><span class="file-ext">WEB</span><i class="fa-solid fa-cart-shopping"></i></div>
+      <div class="file-body">
+        <span class="tag">مشروع موقع</span>
+        <h3>متجر إلكتروني</h3>
+        <p>واجهة متجر إلكتروني كاملة مع سلة شراء وصفحات منتجات.</p>
+        <div class="file-actions"><a href="#"><i class="fa-solid fa-eye"></i> معاينة</a><span class="size">مباشر</span></div>
+      </div>
+    </div>
+    <div class="file-card" data-cat="design">
+      <div class="file-thumb"><span class="file-ext">PNG</span><i class="fa-solid fa-image"></i></div>
+      <div class="file-body">
+        <span class="tag">تصميم جرافيك</span>
+        <h3>حملة إعلانية</h3>
+        <p>مجموعة تصاميم لحملة إعلانية على منصات التواصل الاجتماعي.</p>
+        <div class="file-actions"><a href="#"><i class="fa-solid fa-download"></i> تحميل</a><span class="size">12 MB</span></div>
+      </div>
+    </div>
+    <div class="file-card" data-cat="docs">
+      <div class="file-thumb"><span class="file-ext">DOC</span><i class="fa-solid fa-file-lines"></i></div>
+      <div class="file-body">
+        <span class="tag">وثيقة</span>
+        <h3>عرض تقديمي لمشروع</h3>
+        <p>ملف يشرح مراحل العمل على أحد المشاريع من الفكرة إلى التسليم.</p>
+        <div class="file-actions"><a href="#"><i class="fa-solid fa-download"></i> تحميل</a><span class="size">2.1 MB</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="testi-wrap">
+    <i class="fa-solid fa-quote-right"></i>
+    <p>"تعامل احترافي والتزام بالمواعيد، النتيجة فاقت التوقعات من ناحية الشكل والأداء."</p>
+    <div class="stars">★★★★★</div>
+    <div class="who">— اسم العميل، صاحب مشروع</div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="section-head">
+    <span class="eyebrow">احجز موعدًا</span>
+    <h2>لنبدأ مشروعك القادم</h2>
+    <p>احجز استشارة أو موعد تواصل، وسأرد عليك في أقرب وقت ممكن.</p>
+  </div>
+  <div class="contact-box">
+    <form id="bookingForm">
+      <div class="form-row">
+        <div><label>الاسم الكامل</label><input type="text" id="bName" required></div>
+        <div><label>البريد الإلكتروني</label><input type="email" id="bEmail" required></div>
+      </div>
+      <div class="form-row">
+        <div><label>التاريخ المفضّل</label><input type="date" id="bDate" required></div>
+        <div><label>الوقت المفضّل</label><input type="time" id="bTime" required></div>
+      </div>
+      <div class="form-row full">
+        <div><label>موضوع الطلب</label><input type="text" id="bSubject" placeholder="مثال: تصميم موقع، استشارة تقنية..."></div>
+      </div>
+      <div class="form-row full">
+        <div><label>تفاصيل إضافية</label><textarea rows="4" id="bMessage"></textarea></div>
+      </div>
+      <button class="btn-primary" type="submit">إرسال طلب الحجز</button>
+    </form>
+  </div>
+</section>
+
+<section id="admin">
+  <div class="section-head">
+    <span class="eyebrow">لوحة التحكم</span>
+    <h2>الاطلاع على الحجوزات</h2>
+    <p>هذه القائمة تظهر الحجوزات المرسلة من نموذج "احجز موعدًا" أعلاه، مع إمكانية تعديل الحالة وإضافة ملاحظات.</p>
+  </div>
+  <div class="admin-toolbar">
+    <span class="count" id="bookingCount">0 حجز</span>
+    <button class="btn-small" id="exportCsv"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button>
+  </div>
+  <div class="bookings-table" id="bookingsTable">
+    <div class="booking-row head">
+      <div>الاسم</div><div>البريد</div><div>التاريخ / الوقت</div><div>الموضوع / التفاصيل</div><div>الحالة</div><div>ملاحظات</div><div></div>
+    </div>
+    <div id="bookingsBody"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">اسمك</div>
+  <p style="color:var(--muted)">البريد الإلكتروني — رقم الهاتف — المدينة، الجزائر</p>
+  <div class="socials">
+    <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+    <a href="#"><i class="fa-brands fa-github"></i></a>
+    <a href="#"><i class="fa-brands fa-behance"></i></a>
+    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+  </div>
+  <div class="fine">© 2026 اسمك — جميع الحقوق محفوظة</div>
+</footer>
+
+<script>
+// ===== Three.js Hero: 3D Gold Ring =====
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0,0,9);
+  function resize(){renderer.setSize(window.innerWidth, window.innerHeight);camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();}
+  resize();
+  window.addEventListener('resize', resize);
+
+  const light1 = new THREE.PointLight(0xf0d488, 3, 50); light1.position.set(5,5,5); scene.add(light1);
+  const light2 = new THREE.PointLight(0x3a4b8f, 2, 50); light2.position.set(-5,-3,4); scene.add(light2);
+  scene.add(new THREE.AmbientLight(0x222244, 1));
+
+  const group = new THREE.Group();
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(2.3,0.09,32,120), new THREE.MeshStandardMaterial({color:0xd4af37, metalness:0.9, roughness:0.25}));
+  group.add(torus);
+  const torus2 = new THREE.Mesh(new THREE.TorusGeometry(1.6,0.045,32,120), new THREE.MeshStandardMaterial({color:0xf3ecdc, metalness:0.7, roughness:0.35}));
+  torus2.rotation.x = Math.PI/2.3;
+  group.add(torus2);
+  const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.5,32,32), new THREE.MeshStandardMaterial({color:0xd4af37, metalness:1, roughness:0.15}));
+  group.add(sphere);
+  group.position.x = 3.2;
+  scene.add(group);
+
+  let mouseX=0, mouseY=0;
+  window.addEventListener('mousemove',(e)=>{mouseX=(e.clientX/window.innerWidth-0.5);mouseY=(e.clientY/window.innerHeight-0.5);});
+
+  function animate(){
+    requestAnimationFrame(animate);
+    group.rotation.y += 0.004;
+    group.rotation.x += 0.0015;
+    torus2.rotation.z += 0.003;
+    sphere.position.y = Math.sin(Date.now()*0.001)*0.3;
+    camera.position.x += (mouseX*1.2 - camera.position.x)*0.03;
+    camera.position.y += (-mouseY*0.8 - camera.position.y)*0.03;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ===== 3D Tilt on File Cards =====
+document.querySelectorAll('.file-card').forEach(card=>{
+  card.addEventListener('mousemove',(e)=>{
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const rotY = ((x/rect.width)-0.5)*10;
+    const rotX = ((y/rect.height)-0.5)*-10;
+    card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(6px)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='rotateX(0) rotateY(0) translateZ(0)';});
+});
+
+// Sticky nav shrink
+window.addEventListener('scroll',()=>{
+  document.querySelector('nav').style.padding = window.scrollY>40 ? '10px 6%' : '18px 6%';
+});
+
+// Dark/Light toggle
+(function(){
+  const toggle = document.getElementById('themeToggle');
+  const icon = toggle.querySelector('i');
+  function setMode(light){
+    document.body.classList.toggle('light-mode', light);
+    icon.className = light ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  }
+  toggle.addEventListener('click', ()=> setMode(!document.body.classList.contains('light-mode')));
+})();
+
+// Portfolio filter
+(function(){
+  const tabs = document.querySelectorAll('.portfolio-tab');
+  const cards = document.querySelectorAll('.file-card');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const cat = tab.dataset.cat;
+      cards.forEach(card=>{card.style.display = (cat==='all'||card.dataset.cat===cat) ? '' : 'none';});
+    });
+  });
+})();
+
+// ===== Bookings: submit + admin panel (in-memory, no backend) =====
+(function(){
+  let bookings = [];
+  let nextId = 1;
+
+  const form = document.getElementById('bookingForm');
+  const body = document.getElementById('bookingsBody');
+  const table = document.getElementById('bookingsTable');
+  const countEl = document.getElementById('bookingCount');
+
+  function render(){
+    if(bookings.length === 0){
+      body.innerHTML = '';
+      table.style.display = 'block';
+      let empty = document.getElementById('emptyState');
+      if(!empty){
+        empty = document.createElement('div');
+        empty.id = 'emptyState';
+        empty.className = 'empty-state';
+        empty.innerHTML = '<i class="fa-solid fa-calendar-xmark"></i>لا توجد حجوزات بعد';
+        table.appendChild(empty);
+      }
+      countEl.textContent = '0 حجز';
+      return;
+    }
+    const existingEmpty = document.getElementById('emptyState');
+    if(existingEmpty) existingEmpty.remove();
+
+    body.innerHTML = bookings.map(b => `
+      <div class="booking-row" data-id="${b.id}">
+        <div data-label="الاسم">${b.name}</div>
+        <div data-label="البريد">${b.email}</div>
+        <div data-label="التاريخ / الوقت">${b.date} — ${b.time}</div>
+        <div data-label="الموضوع / التفاصيل"><div><strong>${b.subject || 'بدون موضوع'}</strong><br><span class="b-msg">${b.message || ''}</span></div></div>
+        <div data-label="الحالة">
+          <select class="status-select" onchange="window.__updateBookingStatus(${b.id}, this.value)">
+            <option value="جديد" ${b.status==='جديد'?'selected':''}>جديد</option>
+            <option value="مؤكد" ${b.status==='مؤكد'?'selected':''}>مؤكد</option>
+            <option value="قيد الانتظار" ${b.status==='قيد الانتظار'?'selected':''}>قيد الانتظار</option>
+            <option value="ملغى" ${b.status==='ملغى'?'selected':''}>ملغى</option>
+          </select>
+        </div>
+        <div data-label="ملاحظات">
+          <textarea class="note-input" placeholder="أضف ملاحظة..." onchange="window.__updateBookingNote(${b.id}, this.value)">${b.note}</textarea>
+        </div>
+        <div><i class="fa-solid fa-trash del-btn" onclick="window.__deleteBooking(${b.id})"></i></div>
+      </div>
+    `).join('');
+
+    countEl.textContent = bookings.length + ' حجز';
+  }
+
+  window.__updateBookingStatus = function(id, value){
+    const b = bookings.find(x => x.id === id);
+    if(b) b.status = value;
+  };
+  window.__updateBookingNote = function(id, value){
+    const b = bookings.find(x => x.id === id);
+    if(b) b.note = value;
+  };
+  window.__deleteBooking = function(id){
+    bookings = bookings.filter(x => x.id !== id);
+    render();
+  };
+
+  form.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    bookings.push({
+      id: nextId++,
+      name: document.getElementById('bName').value,
+      email: document.getElementById('bEmail').value,
+      date: document.getElementById('bDate').value,
+      time: document.getElementById('bTime').value,
+      subject: document.getElementById('bSubject').value,
+      message: document.getElementById('bMessage').value,
+      status: 'جديد',
+      note: ''
+    });
+    form.reset();
+    render();
+    alert('تم إرسال طلب الحجز بنجاح، يمكنك متابعته من لوحة التحكم.');
+  });
+
+  document.getElementById('exportCsv').addEventListener('click', ()=>{
+    if(bookings.length === 0){ alert('لا توجد حجوزات لتصديرها.'); return; }
+    let csv = '\uFEFF' + ['الاسم','البريد','التاريخ','الوقت','الموضوع','التفاصيل','الحالة','ملاحظات'].join(',') + '\n';
+    bookings.forEach(b=>{
+      csv += [b.name,b.email,b.date,b.time,b.subject,b.message,b.status,b.note]
+        .map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(',') + '\n';
+    });
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'bookings.csv';
+    link.click();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
